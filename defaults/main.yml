@@ -42,3 +42,9 @@ tls_dest_chown:
   owner: root
   grp: root
   remote_src: no
+
+# Validate the public certificate on the source before copying any materials.
+# Opt-in for existing installations; requires OpenSSL 1.1.1+ and a CA file.
+tls_verify_public_material: false
+tls_verify_auth_level: 2
+tls_verify_hostname: "{{ inventory_hostname }}"

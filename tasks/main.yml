@@ -1,5 +1,30 @@
 - when: tls_src is defined and tls_dest is defined
   block:
+    - name: Validate baseline and certificate inputs
+      assert:
+        that:
+          - tls_installer == 'file'
+          - tls_verify_auth_level | int >= 2
+          - tls_verify_hostname | length > 0
+      when: tls_verify_public_material | bool
+    - name: Verify public certificate chain, lifetime, key strength and hostname
+      command:
+        argv:
+          - openssl
+          - verify
+          - -auth_level
+          - "{{ tls_verify_auth_level }}"
+          - -verify_hostname
+          - "{{ tls_verify_hostname }}"
+          - -CAfile
+          - "{{ tls_src }}/{{ tls_src_file_names.ca }}"
+          - "{{ tls_src }}/{{ tls_src_file_names.cert }}"
+      delegate_to: "{{ inventory_hostname if tls_dest_chown.remote_src | bool else 'localhost' }}"
+      become: "{{ tls_become if tls_dest_chown.remote_src | bool else false }}"
+      changed_when: false
+      check_mode: false
+      no_log: true
+      when: tls_verify_public_material | bool
     - loop: '{{ tls_kinds }}'
       loop_control:
         loop_var: tls_kind
